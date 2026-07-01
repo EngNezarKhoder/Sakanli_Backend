@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdatePropertPhoto extends FormRequest
+class ResendCodeRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -22,9 +22,7 @@ class UpdatePropertPhoto extends FormRequest
     public function rules(): array
     {
         return [
-            'property_id'=>'required|exists:properties,id',
-            'filename'=>'required|string',
-            'order'=>'nullable|integer'
+            'email' => 'required|email|string|min:5|max:100'
         ];
     }
 }

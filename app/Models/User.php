@@ -10,7 +10,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable,HasApiTokens;
+    use HasFactory, Notifiable, HasApiTokens;
 
     /**
      * The attributes that are mass assignable.
@@ -21,6 +21,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
+        'verification_code',
+        'is_verified'
     ];
 
     /**
@@ -45,13 +48,18 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    public function properties() {
-        return $this->hasMany(Property::class);}
-    public function bookings() {
-        return $this->hasMany(Booking::class);}
-     public function wishlists() {
-        return $this->hasMany(Wishlist::class);}
+    public function properties()
+    {
+        return $this->hasMany(Property::class);
+    }
 
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class);
+    }
 
-
+    public function profile()
+    {
+        return $this->hasOne(Profile::class);
+    }
 }

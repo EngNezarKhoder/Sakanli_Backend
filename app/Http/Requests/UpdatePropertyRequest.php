@@ -6,39 +6,54 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdatePropertyRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-             'user_id'=>'required|exists:users,id',
-                'property_type_id'=>'nullable|exists:property_type,id',
-                'title'=>'required|string|max:40',
-                'description'=>'nullable|string',
-                'address'=>'nullable|string',
-                'city'=>'nullable|string',
-                'country'=>'nullable|string',
-                'lat'=>'nullable|numeric',
-                'lng'=>'nullable|numeric',
-                'price'=>'required|numeric',
-                'currency'=>'required|string|max:3',
-                'for_rent'=>'boolean',
-                'for_sale'=>'boolean',
-                'bedrooms'=>'integer|min:1',
-                'bathrooms'=>'integer|min:1',
-                'guests'=>'integer|min:1',
-                'status'=>'in:draft,published,archived',
+            'property_type' => 'sometimes|required|string',
+            'user_role' => 'sometimes|required|in:owner,agent',
+
+            'notes' => 'nullable|string',
+
+            'area' => 'sometimes|required|numeric',
+            'facade' => 'sometimes|required|string',
+            'ownership_type' => 'sometimes|required|string',
+
+            'bedrooms' => 'nullable|integer|min:0',
+            'bathrooms' => 'nullable|integer|min:0',
+            'toilets' => 'nullable|integer|min:0',
+
+            'property_age' => 'sometimes|required|integer|min:0',
+
+            'city' => 'sometimes|required|string',
+            'area_name' => 'sometimes|required|string',
+            'street' => 'sometimes|required|string',
+            'building' => 'sometimes|required|string',
+            'floor' => 'sometimes|required|string',
+            'property_number' => 'sometimes|required|string',
+
+            'lat' => 'sometimes|required|numeric',
+            'lng' => 'sometimes|required|numeric',
+
+            'phone' => 'sometimes|required|string',
+            'whatsapp' => 'sometimes|required|string',
+
+            // SERVICES (IMPORTANT FIX)
+            'services' => 'sometimes|array',
+            'services.*.type' => 'required_with:services|in:sale,yearly_rent,monthly_rent,weekly_rent',
+            'services.*.price' => 'required_with:services|numeric|min:0',
+
+            // IMAGES
+            'photos' => 'nullable|array',
+            'photos.*' => 'image|max:5120',
+
+            // DELETE IMAGES
+            'deleted_images' => 'nullable|array',
+            'deleted_images.*' => 'integer|exists:property_photos,id',
         ];
     }
 }

@@ -11,11 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('property_photots', function (Blueprint $table) {
+        Schema::create('property_photos', function (Blueprint $table) {
             $table->id();
             $table->foreignId('property_id')->constrained()->onDelete('cascade');
-            $table->string('filename');
-            $table->unsignedSmallInteger('order')->default(0);
+            $table->string('path');
+            $table->boolean('is_main')->default(false);
+            $table->unsignedSmallInteger('sort_order')->default(0);
             $table->timestamps();
         });
     }
@@ -25,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('property_photots');
+        Schema::dropIfExists('property_photos');
     }
 };

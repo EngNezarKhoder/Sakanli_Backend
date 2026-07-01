@@ -22,10 +22,9 @@ class StorePropertyPhotoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'property_id'=>'required|exists:properties,id',
-            'filename'=>'required|image|mimes:png,jpg,jpeg,gif|max:2048',
-            'order'=>'nullable|integer'
-
+            'property_id' => 'required|exists:properties,id',
+            'filename' => 'required|image|mimes:png,jpg,jpeg,gif|max:2048',
+            'order' => 'nullable|integer'
         ];
     }
 }

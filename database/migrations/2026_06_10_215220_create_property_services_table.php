@@ -11,13 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('property_amenities', function (Blueprint $table) {
-
+        Schema::create('property_services', function (Blueprint $table) {
+            $table->id();
             $table->foreignId('property_id')->constrained()->onDelete('cascade');
-            $table->foreignId('amenity_id')->constrained()->onDelete('cascade');
-            $table->primary(['property_id','amenity_id']);
-            
-
+            $table->enum('type', ['sale', 'yearly_rent', 'monthly_rent', 'weekly_rent']);
+            $table->decimal('price', 10, 2);
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
         });
     }
 
@@ -26,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('property_amenities');
+        Schema::dropIfExists('property_services');
     }
 };

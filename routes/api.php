@@ -1,107 +1,85 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\DashBoardController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PropertyController;
-use App\Http\Controllers\AmenityController;
-use App\Http\Controllers\BookingController;
-use App\Http\Controllers\PropertyAmenityController;
-use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\PropertyPhototController;
-use App\Http\Controllers\PropertyTypeController;
-use App\Http\Controllers\WishlistController;
-
-
-
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\MainShellController;
+use App\Http\Controllers\PhotoController;
+use App\Http\Controllers\UserProfileController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
 
+Route::post('/signup', [UserController::class, 'register']);
+Route::post('/login', [UserController::class, 'login']);
+Route::post('/verify', [UserController::class, 'verifyCode']);
+Route::delete('/logout', [UserController::class, 'logout'])->middleware('auth:sanctum');
+Route::post('/resendCode', [UserController::class, 'resendCode']);
+Route::put('/resetPassword', [UserController::class, 'resetPassword']);
+Route::delete('/deleteAccount', [UserController::class, 'deleteAccount'])
+    ->middleware('auth:sanctum');
+
+Route::get('/myProperties', [PropertyController::class, 'myProperties'])->middleware('auth:sanctum');
+Route::get('properties', [PropertyController::class, 'index'])->middleware('auth:sanctum');
+Route::post('property', [PropertyController::class, 'store'])->middleware('auth:sanctum');
+Route::put('property/{id}', [PropertyController::class, 'update']);
+Route::get('property/{id}', [PropertyController::class, 'show'])->middleware('auth:sanctum');
+Route::delete('property/{id}', [PropertyController::class, 'destroy'])->middleware('auth:sanctum');
+
+Route::post(
+    '/properties/{propertyId}/favorite',
+    [FavoriteController::class, 'toggle']
+)->middleware('auth:sanctum');
+Route::get('/favorites', [FavoriteController::class, 'index'])->middleware('auth:sanctum');
+
+
+Route::get('/profile', [UserProfileController::class, 'show'])->middleware('auth:sanctum');
+Route::put('/profile/update', [UserProfileController::class, 'update'])
+    ->middleware('auth:sanctum');
+
+
+Route::get('propertyPhoto', [PhotoController::class, 'index']);
+Route::post('propertyPhoto', [PhotoController::class, 'store']);
+Route::post('property/{id}', [PropertyController::class, 'update'])
+    ->middleware('auth:sanctum');
+Route::get('propertyPhoto/{id}', [PhotoController::class, 'show']);
+Route::delete('propertyPhoto/{id}', [PhotoController::class, 'destroy']);
+
+Route::get('/mapProperties', [PropertyController::class, 'mapProperties'])->middleware('auth:sanctum');
+
+Route::prefix('admin')->group(function () {
+    Route::post('/login', [AdminAuthController::class, 'login']);
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [AdminAuthController::class, 'logout']);
+    });
+});
 
 
 
-Route::get('property',[PropertyController::class,'index']);
-Route::post('property',[PropertyController::class,'store']);
-Route::put('property/{id}',[PropertyController::class,'update']);
-Route::get('property/{id}',[PropertyController::class,'show']);
-Route::delete('property/{id}',[PropertyController::class,'destroy']);
+Route::get('/mainShell/stats', [DashBoardController::class, 'getPropertyStats'])->middleware('auth:sanctum');
+Route::get('/mainShell/dashBoard', [DashBoardController::class, 'getPropertyStatsDash'])->middleware('auth:sanctum');
+Route::post('/property/{id}/approve', [DashBoardController::class, 'approveProperty'])->middleware('auth:sanctum');
+Route::post('/property/{id}/reject', [DashBoardController::class, 'rejectProperty'])->middleware('auth:sanctum');
 
 
+// php artisan serve --host=0.0.0.0 --port=8000
+// C:\ngrok\ngrok.exe http 8000
+// use App\Models\User;
+// use Illuminate\Support\Facades\Hash;
 
-
-Route::get('amenity',[AmenityController::class,'index']);
-Route::post('amenity',[AmenityController::class,'store']);
-Route::put('amenity/{id}',[AmenityController::class,'update']);
-Route::get('amenity/{id}',[AmenityController::class,'show']);
-Route::delete('amenity/{id}',[AmenityController::class,'destroy']);
-
-
-
-
-
-Route::get('properties/{property_id}/amenities', [PropertyAmenityController::class, 'index']);
-Route::post('properties/{property_id}/amenities', [PropertyAmenityController::class, 'store']);
-Route::delete('properties/{property_id}/amenities/{amenity_id}', [PropertyAmenityController::class, 'destroy']);
-
-
-
-
-
-
-
-
-
-Route::get('notification',[NotificationController::class,'index']);
-Route::post('notification',[NotificationController::class,'store']);
-Route::put('notification/{id}',[NotificationController::class,'update']);
-Route::get('notification/{id}',[NotificationController::class,'show']);
-Route::delete('notification/{id}',[NotificationController::class,'destroy']);
-
-
-
-
-
-
-
-
-
-
-
-Route::get('propertyphoto',[PropertyPhototController::class,'index']);
-Route::post('propertyphoto',[PropertyPhototController::class,'store']);
-Route::put('propertyphoto/{id}',[PropertyPhototController::class,'update']);
-Route::get('propertyphoto/{id}',[PropertyPhototController::class,'show']);
-Route::delete('propertyphoto/{id}',[PropertyPhototController::class,'destroy']);
-
-
-
-
-
-
-
-
-
-
-Route::get('propertytype',[PropertyTypeController::class,'index']);
-Route::post('propertytype',[PropertyTypeController::class,'store']);
-Route::put('propertytype/{id}',[PropertyTypeController::class,'update']);
-Route::get('propertytype/{id}',[PropertyTypeController::class,'show']);
-Route::delete('propertytype/{id}',[PropertyTypeController::class,'destroy']);
-
-
-
-
-
-
-Route::get('users/{user_id}/properties',[WishlistController::class,'index']);
-Route::post('users/{user_id}/properties',[WishlistController::class,'store']);
-Route::delete('users/{user_id}/properties/{property_id}',[WishlistController::class,'destroy']);
-
-
-
-
-
-
+// User::create([
+//     'name' => 'Nezar Khoder',
+//     'email' => 'nezarkhoder60@gmail.com',
+//     'phone' => '0992455209',
+//     'password' => Hash::make('Nezar@12'),
+//     'is_verified' => true,
+//     'role' => 'admin',
+// ]);
+// php artisan tinker
